@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <!-- Metadatos y recursos -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jota, diseñador web</title>
+  <meta name="description" content="Páginas web, tiendas online y ficha de Google para negocios locales.">
+  <link rel="icon" href="assets/logo.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+<!-- Encabezado y navegación -->
+<header>
+  <a class="brand" href="#inicio"><img src="assets/logojota.png" alt="" width="60" height="60"></a>
+  <button class="menu" aria-expanded="false" aria-controls="nav">Menú</button>
+  <nav id="nav">
+    <a href="#servicios">Servicios</a>
+    <a href="#proyectos">Proyectos</a>
+    <a href="#sobre">Sobre mí</a>
+    <a class="btn" href="#contacto">Pedir presupuesto</a>
+  </nav>
+</header>
+
+<!-- Contenido principal -->
+<main>
+<!-- Hero: marca y cintas animadas -->
+<section id="inicio" class="hero">
+<div class="hero__marquees" aria-hidden="true">
+  <div class="hero__marquee hero__marquee--left"><div class="hero__marquee-track">
+    <span class="hero__marquee-group"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+    <span class="hero__marquee-group" aria-hidden="true"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+    <span class="hero__marquee-group" aria-hidden="true"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+  </div></div>
+  <div class="hero__marquee hero__marquee--right"><div class="hero__marquee-track">
+    <span class="hero__marquee-group"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+    <span class="hero__marquee-group" aria-hidden="true"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+    <span class="hero__marquee-group" aria-hidden="true"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+  </div></div>
+  <div class="hero__marquee hero__marquee--left"><div class="hero__marquee-track">
+    <span class="hero__marquee-group"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+    <span class="hero__marquee-group" aria-hidden="true"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+    <span class="hero__marquee-group" aria-hidden="true"><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""><img src="assets/logojota.png" alt=""></span>
+  </div></div>
+</div>
+</section>
+<!-- Presentación personal -->
+<section class="intro" aria-label="Presentación">
+<div class="intro__card">
+<h2 class="intro__title">Hola soy JOTA,</h2>
+<p class="intro__message"><span class="intro__phrase">soy desarrollador web</span><span class="intro__phrase">y espero que podamos</span><span class="intro__phrase">hacer cosas increíbles</span><span class="intro__phrase">juntos a tu marca.</span></p>
+</div>
+</section>
+<!-- Servicios: carrusel 3D -->
+<section id="servicios" aria-labelledby="servicios-title">
+  <h2 id="servicios-title">Servicios</h2>
+  <div class="services-carousel" data-services-carousel>
+    <div
+      class="services-carousel__viewport"
+      role="group"
+      aria-roledescription="carrusel"
+      aria-label="Carrusel de servicios. Usa la rueda del mouse o arrastra horizontalmente para cambiar de tarjeta."
+    >
+      <ol class="services-carousel__track" aria-label="Servicios disponibles">
+        <li class="services-carousel__slide is-active" aria-label="Páginas web">
+          <article class="services-carousel__card">
+            <img
+              src="assets/service-web.svg"
+              alt="Ilustración de una página web adaptable en una ventana de navegador"
+              width="640"
+              height="420"
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="services-carousel__content">
+              <h3>Páginas web</h3>
+              <p>Sitios claros, rápidos y adaptados a celulares para presentar tu negocio.</p>
+              <a class="services-carousel__cta" href="https://wa.me/5493777754905?text=Hola%20Jota%2C%20quiero%20consultar%20por%20p%C3%A1ginas%20web." target="_blank" rel="noopener noreferrer">Consultar</a>
+            </div>
+          </article>
+        </li>
+        <li class="services-carousel__slide" aria-label="Ficha de Google y SEO local">
+          <article class="services-carousel__card">
+            <img
+              src="assets/service-local.svg"
+              alt="Marcador de ubicación sobre un mapa con puntos de referencia locales"
+              width="640"
+              height="420"
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="services-carousel__content">
+              <h3>Ficha de Google + SEO local</h3>
+              <p>Haz que te encuentren en Google y en el mapa de tu zona.</p>
+              <a class="services-carousel__cta" href="https://wa.me/5493777754905?text=Hola%20Jota%2C%20quiero%20consultar%20por%20la%20Ficha%20de%20Google%20y%20SEO%20local." target="_blank" rel="noopener noreferrer">Consultar</a>
+            </div>
+          </article>
+        </li>
+        <li class="services-carousel__slide" aria-label="Link de bio y WhatsApp">
+          <article class="services-carousel__card">
+            <img
+              src="assets/service-bio.svg"
+              alt="Teléfono con enlaces de perfil y un acceso a WhatsApp"
+              width="640"
+              height="420"
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="services-carousel__content">
+              <h3>Link de bio + WhatsApp</h3>
+              <p>Un solo enlace para mostrar tus servicios y recibir consultas.</p>
+              <a class="services-carousel__cta" href="https://wa.me/5493777754905?text=Hola%20Jota%2C%20quiero%20consultar%20por%20un%20link%20de%20bio%20y%20WhatsApp." target="_blank" rel="noopener noreferrer">Consultar</a>
+            </div>
+          </article>
+        </li>
+        <li class="services-carousel__slide" aria-label="Hosting, dominio y mantenimiento">
+          <article class="services-carousel__card">
+            <img
+              src="assets/service-hosting.svg"
+              alt="Servidores y candado que representan hosting, dominio y seguridad"
+              width="640"
+              height="420"
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="services-carousel__content">
+              <h3>Hosting, dominio y mantenimiento</h3>
+              <p>Tu web online, protegida y con soporte para mantenerla al día.</p>
+              <a class="services-carousel__cta" href="https://wa.me/5493777754905?text=Hola%20Jota%2C%20quiero%20consultar%20por%20hosting%2C%20dominio%20y%20mantenimiento." target="_blank" rel="noopener noreferrer">Consultar</a>
+            </div>
+          </article>
+        </li>
+        <li class="services-carousel__slide" aria-label="Tiendas online">
+          <article class="services-carousel__card">
+            <img
+              src="assets/service-store.svg"
+              alt="Bolsa de compra que representa una tienda online"
+              width="640"
+              height="420"
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="services-carousel__content">
+              <h3>Tiendas online</h3>
+              <p>Vende por internet con productos, pagos y envíos organizados.</p>
+              <a class="services-carousel__cta" href="https://wa.me/5493777754905?text=Hola%20Jota%2C%20quiero%20consultar%20por%20una%20tienda%20online." target="_blank" rel="noopener noreferrer">Consultar</a>
+            </div>
+          </article>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+<!-- Proyectos destacados -->
+<section id="proyectos"><h2>Proyectos destacados</h2><ul class="grid"><li class="reveal"><article class="card project">
+<span class="card__glow" aria-hidden="true"><i></i></span>
+<div class="shot"><img src="assets/proyecto.svg" alt="Ilustración de muestra para Family Travel" width="400" height="250" loading="lazy"></div>
+<h3>Family Travel</h3><p><strong>Problema:</strong> Necesitaba una marca y convertir visitantes en clientes.</p><p><strong>Solución:</strong> Logo, paleta y landing con servicios y fotos de los tours.</p>
+<ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></article></li><li class="reveal"><article class="card project">
+<span class="card__glow" aria-hidden="true"><i></i></span>
+<div class="shot"><img src="assets/proyecto.svg" alt="Ilustración de muestra para La Nona Blanca" width="400" height="250" loading="lazy"></div>
+<h3>La Nona Blanca (propuesta)</h3><p><strong>Problema:</strong> Un hotel que necesita reservas y contacto directo.</p><p><strong>Solución:</strong> Página de estilo vintage inspirada en su fachada.</p>
+<ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></article></li><li class="reveal"><article class="card project">
+<span class="card__glow" aria-hidden="true"><i></i></span>
+<div class="shot"><img src="assets/proyecto.svg" alt="Ilustración de muestra para Amigurumis" width="400" height="250" loading="lazy"></div>
+<h3>Amigurumis (próximamente)</h3><p><strong>Problema:</strong> Mostrar y vender muñecos tejidos.</p><p><strong>Solución:</strong> Catálogo con identidad propia, aún por construir.</p>
+<ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></article></li></ul></section>
+<!-- Sobre mí -->
+<section id="sobre"><h2>Sobre mí</h2><p>Soy Jota Jelvez. Me gusta tomar un proyecto completo: logo, fotos y página, para que todo tenga la misma identidad.</p>
+<p>Trabajo por pasos: conversamos, te envío un presupuesto, se empieza con un adelanto del 50 %, te muestro avances y publicamos. Las páginas estáticas se pueden alojar en Netlify, con opciones gratuitas.</p>
+<p><strong>Stack:</strong> HTML, CSS y JavaScript. Tiendanube y Shopify para tiendas.</p></section>
+<!-- Contacto -->
+<section id="contacto"><div class="contact__info"><h2>Contacto</h2>
+<p><a href="https://wa.me/5493777754905">WhatsApp +54 3777 754905</a><a href="mailto:Joaquin.jelvezp@gmail.com">Joaquin.jelvezp@gmail.com</a></p></div>
+<form novalidate><label for="nombre">Nombre</label><input id="nombre" autocomplete="name" required minlength="2" aria-describedby="nombre-msg"><small id="nombre-msg" aria-live="polite"></small><label for="email">Email</label><input id="email" type="email" autocomplete="email" required aria-describedby="email-msg"><small id="email-msg" aria-live="polite"></small><label for="mensaje">Cuéntame de tu negocio</label><textarea id="mensaje" rows="5" required minlength="15" aria-describedby="mensaje-msg"></textarea><small id="mensaje-msg" aria-live="polite"></small><button class="btn">Enviar por WhatsApp</button></form></section>
+</main>
+<!-- Pie de página -->
+<footer>Jota Jelvez, desarrollador web</footer>
+</body>
+</html>
