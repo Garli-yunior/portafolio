@@ -2,7 +2,7 @@ document.documentElement.classList.add('js');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-// Bucle continuo por píxel: evita saltos al reiniciar una keyframe.
+// Bucle continuo por píxel: reinicia cada grupo sin saltos visibles.
 const heroMarqueeStates = [];
 function syncHeroMarquees() {
   document.querySelectorAll('.hero__marquee-track').forEach((track, index) => {
@@ -12,7 +12,9 @@ function syncHeroMarquees() {
       const sampleLogo = group.querySelector('img');
       if (!sampleLogo) return;
 
-      const logosNeeded = Math.max(48, Math.ceil((window.innerWidth * 5) / Math.max(1, sampleLogo.getBoundingClientRect().width)));
+      const logoWidth = Math.max(1, sampleLogo.getBoundingClientRect().width);
+      const containerWidth = track.parentElement.getBoundingClientRect().width;
+      const logosNeeded = Math.max(2, Math.ceil(window.innerWidth / logoWidth) + 1);
       const logos = [...group.querySelectorAll('img')];
 
       while (logos.length < logosNeeded) {
@@ -39,8 +41,7 @@ function syncHeroMarquees() {
     }
 
     state.width = width;
-    if (direction > 0) state.position = Math.max(-width, Math.min(0, state.position));
-    else state.position = Math.max(-width, Math.min(0, state.position));
+    state.position = Math.max(-width, Math.min(0, state.position));
     track.style.transform = `translate3d(${state.position}px,0,0)`;
   });
 }
@@ -56,7 +57,7 @@ function runHeroMarquees(time) {
       state.lastTime = time;
 
       const direction = track.closest('.hero__marquee--right') ? 1 : -1;
-      state.position += direction * elapsed * 0.055;
+      state.position += direction * elapsed * 0.05;
 
       if (direction < 0 && state.position <= -state.width) state.position += state.width;
       if (direction > 0 && state.position >= 0) state.position -= state.width;
@@ -115,66 +116,105 @@ const introObserver = new IntersectionObserver(([entry]) => {
 }, { threshold: 0.2 });
 introObserver.observe(intro);
 
-// Tilt 3D
-const MAX = 6; // grados máximos de inclinación
-document.querySelectorAll('.card, .intro__card').forEach(card => {
-  let frame = 0;
-  card.addEventListener('pointermove', e => {
-    if (reduce.matches || !finePointer.matches || e.pointerType === 'touch') return;
-    cancelAnimationFrame(frame); // como máximo un cálculo por cuadro
-    frame = requestAnimationFrame(() => {
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      // x/ancho va de 0 a 1; restando 0.5 queda de -0.5 a 0.5 (el centro es 0)
-      const px = x / r.width - 0.5, py = y / r.height - 0.5;
-      card.style.setProperty('--ry', `${px * MAX * 2}deg`);  // mouse horizontal gira el eje Y
-      card.style.setProperty('--rx', `${-py * MAX * 2}deg`); // mouse vertical gira el eje X
-      card.style.setProperty('--mx', `${x}px`);
-      card.style.setProperty('--my', `${y}px`);
+const familyTravelVideo = document.querySelector('.project__video');
+if (familyTravelVideo) {
+  function syncFamilyTravelVideo() {
+    if (reduce.matches) {
+      familyTravelVideo.pause();
+      familyTravelVideo.currentTime = 0;
+      return;
+    }
+
+    familyTravelVideo.play().catch(error => {
+      if (error.name === 'NotAllowedError') {
+        familyTravelVideo.controls = true;
+        return;
+      }
+      console.error('No se pudo reproducir el video de Family Travel.', error);
+    });
+  }
+
+  syncFamilyTravelVideo();
+  reduce.addEventListener('change', syncFamilyTravelVideo);
+}
+
+const workflowSteps = document.querySelector('.workflow__steps');
+if (workflowSteps) {
+  const stepCards = [...workflowSteps.querySelectorAll('.workflow-step')];
+  let pinnedStep = -1;
+  let hoveredStep = -1;
+
+  function setActiveStep(activeIndex) {
+    stepCards.forEach((card, index) => {
+      const active = index === activeIndex;
+      card.classList.toggle('is-active', active);
+      card.querySelector('.workflow-step__trigger').setAttribute('aria-expanded', String(active));
+      card.querySelector('.workflow-step__content').hidden = !active;
+    });
+  }
+
+  stepCards.forEach((card, index) => {
+    card.addEventListener('pointerenter', () => {
+      if (!finePointer.matches) return;
+      hoveredStep = index;
+      if (pinnedStep === -1) setActiveStep(index);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      if (!finePointer.matches) return;
+      hoveredStep = -1;
+      if (pinnedStep === -1) setActiveStep(-1);
     });
   });
-  card.addEventListener('pointerleave', () => {
-    cancelAnimationFrame(frame);
-    card.style.setProperty('--rx', '0deg');
-    card.style.setProperty('--ry', '0deg');
+
+  workflowSteps.addEventListener('click', event => {
+    const trigger = event.target.closest('.workflow-step__trigger');
+    if (!trigger) return;
+    const index = stepCards.indexOf(trigger.closest('.workflow-step'));
+
+    if (pinnedStep === index) {
+      pinnedStep = -1;
+      setActiveStep(finePointer.matches ? hoveredStep : -1);
+    } else {
+      pinnedStep = index;
+      setActiveStep(index);
+    }
   });
-});
 
-// Validación en tiempo real
-const form = document.querySelector('form');
-const fields = [...form.querySelectorAll('input, textarea')];
-const errors = { nombre: 'Escribe al menos 2 letras.', email: 'Revisa el email, por ejemplo nombre@correo.com.', mensaje: 'Cuéntame un poco más (15 caracteres o más).' };
-function validate(field) {
-  const n = field.value.trim().length;
-  const ok = field.validity.valid && n >= (field.minLength > 0 ? field.minLength : 1);
-  field.setAttribute('aria-invalid', !ok);
-  document.getElementById(`${field.id}-msg`).textContent = ok ? '✓ Listo' : errors[field.id];
-  return ok;
+  setActiveStep(-1);
 }
-fields.forEach(f => f.addEventListener('input', () => validate(f)));
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  const invalid = fields.filter(f => !validate(f));
-  if (invalid.length) return invalid[0].focus();
-  const [nombre, email, mensaje] = fields.map(f => f.value.trim());
-  const text = `Hola Jota, soy ${nombre} (${email}). ${mensaje}`;
-  window.open(`https://wa.me/5493777754905?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-});
 
-// Carrusel de servicios: rueda del mouse y gesto táctil horizontal.
+const introCard = intro.querySelector('.intro__card');
+if (introCard) {
+  let introGlowFrame = 0;
+
+  introCard.addEventListener('click', () => {
+    if (reduce.matches) return;
+    cancelAnimationFrame(introGlowFrame);
+    introCard.classList.remove('is-bursting');
+    introGlowFrame = window.requestAnimationFrame(() => introCard.classList.add('is-bursting'));
+  });
+
+  introCard.addEventListener('animationend', event => {
+    if (event.animationName === 'intro-glow-burst') introCard.classList.remove('is-bursting');
+  });
+}
+
+// Carrusel de servicios: posición controlada por el desplazamiento de la página.
 const servicesCarousel = document.querySelector('[data-services-carousel]');
 if (servicesCarousel) {
   const viewport = servicesCarousel.querySelector('.services-carousel__viewport');
   const track = servicesCarousel.querySelector('.services-carousel__track');
-  const slides = track ? [...track.children] : [];
-  const TRANSITION_MS = 1200; // Duración suave sin cambios bruscos entre tarjetas.
+  const slides = track ? [...track.querySelectorAll('.services-carousel__slide')] : [];
+  const TRANSITION_MS = 150; // Duración suave sin cambios bruscos entre tarjetas.
+  const section = document.querySelector('#servicios');
+  const sticky = section ? section.querySelector('.services-sticky') : null;
+  const header = document.querySelector('header');
 
-  if (!viewport || !track || slides.length === 0) {
+  if (!viewport || !track || !section || !sticky || !header || slides.length === 0) {
     console.error('El carrusel de servicios requiere un contenedor y al menos una tarjeta.');
   } else {
     let activeIndex = 0;
-    let isAnimating = false;
-    let pointerStart = null;
 
     servicesCarousel.style.setProperty('--services-carousel-duration', `${TRANSITION_MS}ms`);
 
@@ -215,72 +255,53 @@ if (servicesCarousel) {
 
     }
 
-    function goTo(index) {
-      if (isAnimating || index < 0 || index >= slides.length || index === activeIndex) return;
+    function getStartScrollPosition() {
+      const position = sticky.style.position;
+      sticky.style.position = 'static';
+      const sectionRect = section.getBoundingClientRect();
+      const viewportRect = viewport.getBoundingClientRect();
+      const sectionDocumentTop = sectionRect.top + window.scrollY;
+      const viewportDocumentBottom = viewportRect.bottom + window.scrollY;
+      const viewportFits = viewportRect.height <= window.innerHeight - header.offsetHeight;
+      const sectionEntry = sectionDocumentTop - header.offsetHeight;
+      const viewportEntry = viewportDocumentBottom - window.innerHeight;
+      sticky.style.position = position;
 
-      activeIndex = index;
-      isAnimating = true;
-      updateSlides();
-
-      const lockDuration = reduce.matches ? 0 : TRANSITION_MS;
-      window.setTimeout(() => {
-        isAnimating = false;
-      }, lockDuration);
+      return Math.max(sectionEntry, viewportFits ? viewportEntry : sectionEntry);
     }
 
-    viewport.addEventListener('wheel', event => {
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (Math.abs(delta) < 18) return;
+    let startScrollPosition = getStartScrollPosition();
+    let ticking = false;
 
-      const direction = Math.sign(delta);
-      if ((direction < 0 && activeIndex === 0) || (direction > 0 && activeIndex === slides.length - 1)) return;
+    function onScroll() {
+      const sectionRect = section.getBoundingClientRect();
+      const stickyRect = sticky.getBoundingClientRect();
+      const stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
+      const endScrollPosition = sectionRect.bottom + window.scrollY - stickyRect.height - stickyTop;
+      const scrollRange = endScrollPosition - startScrollPosition;
+      const progress = scrollRange > 0
+        ? Math.min(1, Math.max(0, (window.scrollY - startScrollPosition) / scrollRange))
+        : 0;
+      const position = progress * (slides.length - 1);
 
-      event.preventDefault();
-      goTo(activeIndex + direction);
-    }, { passive: false });
+      activeIndex = Math.round(position);
+      updateSlides(position);
+      ticking = false;
+    }
 
-    viewport.addEventListener('pointerdown', event => {
-      if (isAnimating || event.pointerType === 'mouse' || event.target.closest('a, button') || !slides[activeIndex].contains(event.target)) return;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }, { passive: true });
 
-      pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
-      viewport.classList.add('is-dragging');
-      viewport.setPointerCapture(event.pointerId);
-    });
-
-    viewport.addEventListener('pointermove', event => {
-      if (!pointerStart || pointerStart.id !== event.pointerId) return;
-
-      const deltaX = event.clientX - pointerStart.x;
-      const deltaY = event.clientY - pointerStart.y;
-      if (Math.abs(deltaX) > 6 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        const cardWidth = slides[activeIndex].getBoundingClientRect().width;
-        const position = Math.max(0, Math.min(slides.length - 1, activeIndex - deltaX / (cardWidth * 0.78)));
-        updateSlides(position, false);
+    window.addEventListener('resize', () => {
+      if (section.getBoundingClientRect().top > header.offsetHeight) {
+        startScrollPosition = getStartScrollPosition();
       }
+      onScroll();
     });
-
-    viewport.addEventListener('pointerup', event => {
-      if (!pointerStart || pointerStart.id !== event.pointerId) return;
-
-      const deltaX = event.clientX - pointerStart.x;
-      const deltaY = event.clientY - pointerStart.y;
-      pointerStart = null;
-      viewport.classList.remove('is-dragging');
-
-      if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        goTo(activeIndex + (deltaX < 0 ? 1 : -1));
-      } else {
-        updateSlides(activeIndex);
-      }
-    });
-
-    viewport.addEventListener('pointercancel', () => {
-      pointerStart = null;
-      viewport.classList.remove('is-dragging');
-      updateSlides(activeIndex);
-    });
-
-    window.addEventListener('resize', () => updateSlides());
+    onScroll();
     updateSlides();
     window.requestAnimationFrame(() => servicesCarousel.classList.add('is-ready'));
   }
