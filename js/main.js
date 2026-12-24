@@ -1,308 +1,94 @@
+{
 document.documentElement.classList.add('js');
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-
-// Bucle continuo por píxel: reinicia cada grupo sin saltos visibles.
-const heroMarqueeStates = [];
-function syncHeroMarquees() {
-  document.querySelectorAll('.hero__marquee-track').forEach((track, index) => {
-    const groups = [...track.querySelectorAll('.hero__marquee-group')];
-
-    groups.forEach(group => {
-      const sampleLogo = group.querySelector('img');
-      if (!sampleLogo) return;
-
-      const logoWidth = Math.max(1, sampleLogo.getBoundingClientRect().width);
-      const containerWidth = track.parentElement.getBoundingClientRect().width;
-      const logosNeeded = Math.max(2, Math.ceil(window.innerWidth / logoWidth) + 1);
-      const logos = [...group.querySelectorAll('img')];
-
-      while (logos.length < logosNeeded) {
-        const clone = logos[0].cloneNode(true);
-        group.appendChild(clone);
-        logos.push(clone);
-      }
-
-      while (logos.length > logosNeeded) {
-        logos.pop().remove();
-      }
-    });
-
-    const firstGroup = track.querySelector('.hero__marquee-group');
-    if (!firstGroup) return;
-
-    const width = firstGroup.getBoundingClientRect().width;
-    const direction = track.closest('.hero__marquee--right') ? 1 : -1;
-    let state = heroMarqueeStates[index];
-
-    if (!state) {
-      state = { width: 0, position: direction > 0 ? -width : 0, lastTime: 0 };
-      heroMarqueeStates[index] = state;
-    }
-
-    state.width = width;
-    state.position = Math.max(-width, Math.min(0, state.position));
-    track.style.transform = `translate3d(${state.position}px,0,0)`;
-  });
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
+$$('.sube').forEach(e=>io.observe(e));
+// Portada: el líquido sale del logo y se aquieta. Al tocar el logo lo absorbe; al tocarlo otra vez lo suelta de otro color
+const hero=$('.hero'),tec=$('.teclas'),lz=$('#liquido'),gl=lz.getContext('webgl2',{premultipliedAlpha:true});
+let U;
+if(gl){
+const VS='#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
+const FS=`#version 300 es
+precision highp float;out vec4 o;
+uniform vec4 logo;uniform float t,R,dpr,alto;uniform vec3 c1,c2,c3,dedo;
+float caja(vec2 p,vec2 b){vec2 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,q.y),0.);}
+vec2 raiz(vec2 z){float m=length(z);return vec2(sqrt(max(0.,(m+z.x)*.5)),(z.y<0.?-1.:1.)*sqrt(max(0.,(m-z.x)*.5)));}
+void main(){
+ vec2 px=vec2(gl_FragCoord.x,alto-gl_FragCoord.y);
+ vec2 p=(px-logo.xy)/logo.z;float h=logo.w/logo.z,d=max(0.,caja(p,vec2(1.,h)));
+ // Curvas grandes: casi nada junto al logo, más fuertes al alejarse
+ float a=smoothstep(0.,1.1,d);
+ vec2 g=px-dedo.xy;p+=normalize(g+.01)*dedo.z*.32*exp(-dot(g,g)/pow(logo.z*.42,2.))*smoothstep(0.,.25,d); // el cursor empuja el líquido
+ vec2 q=p+a*vec2(.34*sin(p.y*3.1+t*.9)+.13*sin(p.y*6.3-t*1.1+p.x),.24*sin(p.x*2.6-t*.8)+.10*cos(p.x*5.+t+p.y*2.));
+ // Coordenadas elípticas: mu = distancia al logo, nu = vuelta alrededor de él
+ vec2 z=q/.93,s1=raiz(z-vec2(1,0)),s2=raiz(z+vec2(1,0));
+ vec2 w=z+vec2(s1.x*s2.x-s1.y*s2.y,s1.x*s2.y+s1.y*s2.x);
+ float mu=log(length(w)),nu=atan(w.y,w.x),nu2=nu<0.?nu+6.28318:nu;
+ float onda=1.1*sin(nu*2.)+.7*sin(nu*4.+t*.6)+1.2*sin(mu*5.-t*1.3+nu);
+ float f1=nu*70./6.28318+onda,f2=nu2*70./6.28318+onda,fw=min(fwidth(f1),fwidth(f2))+1e-4;
+ float n=mod(floor(f1),70.),f=fract(f1)-.5,k=mod(n,5.),az=fract(sin(n*12.9898)*43758.5453);
+ // El frente avanza como una sola masa ondulada
+ float borde=.4*smoothstep(0.,.3,R)+R*(.84+.10*sin(nu*3.+1.)+.08*sin(nu*7.-t*.7)+.05*az)-mu-f*f*.16*min(R*2.,1.); // el .4 hace que todo el contorno del logo empiece a soltar a la vez
+ float e=min((.5-abs(f))/fw,borde/(fwidth(mu)+abs(f)*1.1*fw+1e-4))/dpr;
+ vec3 c=k<.5||k>2.5&&k<3.5?c1:k>1.5&&k<2.5?c3:c2;
+ c=mix(vec3(.07,.04,.086),c,smoothstep(.62,1.,e/min(2.6,.17/fw/dpr)));
+ float al=smoothstep(0.,1.,borde/(fwidth(mu)+1e-4)/dpr);o=vec4(c*al,al);
+}`;
+const pr=gl.createProgram();for(const[k,x]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(k);gl.shaderSource(h,x);gl.compileShader(h);gl.attachShader(pr,h)}
+gl.linkProgram(pr);
+if(gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.useProgram(pr);U=n=>gl.getUniformLocation(pr,n)}else console.warn(gl.getProgramInfoLog(pr));
 }
-
-function runHeroMarquees(time) {
-  if (!reduce.matches) {
-    document.querySelectorAll('.hero__marquee-track').forEach((track, index) => {
-      const state = heroMarqueeStates[index];
-      if (!state || state.width === 0) return;
-
-      if (!state.lastTime) state.lastTime = time;
-      const elapsed = Math.min(32, time - state.lastTime);
-      state.lastTime = time;
-
-      const direction = track.closest('.hero__marquee--right') ? 1 : -1;
-      state.position += direction * elapsed * 0.05;
-
-      if (direction < 0 && state.position <= -state.width) state.position += state.width;
-      if (direction > 0 && state.position >= 0) state.position -= state.width;
-
-      track.style.transform = `translate3d(${state.position}px,0,0)`;
-    });
-  }
-
-  window.requestAnimationFrame(runHeroMarquees);
+const suave=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+const colores=[ // el primero es el del logo; después van rotando
+['#FF8A1F','#5B2A86','#F0663D'],
+['#E9FBF1','#2FA36F','#FF8A1F'],
+['#B79BE0','#5B2A86','#E9FBF1'],
+['#F59BB0','#F0663D','#5B2A86']];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),quieto=matchMedia('(prefers-reduced-motion:reduce)');
+const LLENO=3.7;let color=0,fuera=true,R=0,t=0,energia=0,paso=null,antes=0,cuadro=0,vez=0;const dedo={x:0,y:0,f:0};
+function pinta(){
+ if(!U)return;
+ const dpr=Math.min(devicePixelRatio||1,1.5),H=lz.getBoundingClientRect(),w=Math.round(H.width*dpr),h=Math.round(H.height*dpr);
+ if(lz.width!==w||lz.height!==h){lz.width=w;lz.height=h}
+ const E=tec.getBoundingClientRect();
+ gl.viewport(0,0,w,h);
+ gl.uniform4f(U('logo'),(E.left+E.width/2-H.left)*dpr,(E.top+E.height/2-H.top)*dpr,E.width/2*dpr,E.height/2*dpr);
+ gl.uniform1f(U('t'),t);gl.uniform1f(U('R'),R);gl.uniform1f(U('dpr'),dpr);gl.uniform1f(U('alto'),h);
+ gl.uniform3f(U('dedo'),dedo.x*dpr,dedo.y*dpr,dedo.f);
+ colores[color].forEach((c,i)=>gl.uniform3f(U('c'+(i+1)),...rgb(c)));
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
 }
-
-syncHeroMarquees();
-window.addEventListener('resize', syncHeroMarquees);
-window.addEventListener('load', syncHeroMarquees);
-window.requestAnimationFrame(runHeroMarquees);
-
-// Menú móvil
-const menu = document.querySelector('.menu');
-const nav = document.querySelector('#nav');
-const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); };
-menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
-nav.addEventListener('click', e => e.target.closest('a') && setMenu(false));
-document.addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
-
-// Entrada escalonada en escritorio; cada proyecto se activa por separado en celular.
-const mobileViewport = window.matchMedia('(max-width: 48rem)');
-
-if (mobileViewport.matches) {
-  const mobileProjectCards = document.querySelectorAll('#proyectos .reveal');
-  const mobileProjectObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.style.transitionDelay = '0ms';
-      entry.target.classList.add('visible');
-      mobileProjectObserver.unobserve(entry.target);
-    });
-  }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
-
-  mobileProjectCards.forEach(card => mobileProjectObserver.observe(card));
-} else {
-  const observer = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
-    if (!isIntersecting) return;
-    [...target.children].forEach((card, i) => {
-      card.style.transitionDelay = `${i * 180}ms`;
-      card.classList.add('visible');
-    });
-    observer.unobserve(target);
-  }), { threshold: 0.05 });
-  document.querySelectorAll('.grid').forEach(grid => observer.observe(grid));
+function sigue(ahora){
+ const dt=Math.min(.05,(ahora-antes)/1000||.016);antes=ahora;
+ if(paso){paso.x+=dt/paso.s;R=paso.de+(paso.a-paso.de)*suave(paso.x);energia=Math.max(energia,1.5);if(paso.x>=1){const f=paso.fin;paso=null;f()}}
+ t+=dt*energia;energia*=Math.exp(-dt*.75);dedo.f*=Math.exp(-dt*1.6);
+ pinta();
+ // Al aquietarse deja de dibujar: no gasta batería
+ cuadro=paso||energia>.02?requestAnimationFrame(sigue):0;
 }
-const intro = document.querySelector('.intro');
-const introObserver = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-  intro.classList.add('visible');
-  introObserver.disconnect();
-}, { threshold: 0.2 });
-introObserver.observe(intro);
-
-const familyTravelVideo = document.querySelector('.project__video');
-if (familyTravelVideo) {
-  function syncFamilyTravelVideo() {
-    if (reduce.matches) {
-      familyTravelVideo.pause();
-      familyTravelVideo.currentTime = 0;
-      return;
-    }
-
-    familyTravelVideo.play().catch(error => {
-      if (error.name === 'NotAllowedError') {
-        familyTravelVideo.controls = true;
-        return;
-      }
-      console.error('No se pudo reproducir el video de Family Travel.', error);
-    });
-  }
-
-  syncFamilyTravelVideo();
-  reduce.addEventListener('change', syncFamilyTravelVideo);
+const mueve=()=>{if(U&&!cuadro){antes=performance.now();cuadro=requestAnimationFrame(sigue)}};
+const hasta=(a,s)=>new Promise(fin=>{if(!U)return fin();paso={de:R,a,s,x:0,fin};mueve()});
+async function toca(){
+ const yo=++vez;fuera=!fuera;tec.setAttribute('aria-label','Logo JOTA: '+(fuera?'absorber':'soltar')+' el líquido');
+ if(quieto.matches){if(fuera)color=(color+1)%colores.length;R=fuera?LLENO:0;pinta();return}
+ tec.classList.remove('cae');tec.classList.add('vibra');
+ if(R>.02)await hasta(0,fuera?.3:.95);
+ if(yo!==vez)return;
+ if(fuera){color=(color+1)%colores.length;await hasta(LLENO,2)}
+ if(yo===vez)tec.classList.remove('vibra');
 }
-
-const workflowSteps = document.querySelector('.workflow__steps');
-if (workflowSteps) {
-  const stepCards = [...workflowSteps.querySelectorAll('.workflow-step')];
-  let pinnedStep = -1;
-  let hoveredStep = -1;
-
-  function setActiveStep(activeIndex) {
-    stepCards.forEach((card, index) => {
-      const active = index === activeIndex;
-      card.classList.toggle('is-active', active);
-      card.querySelector('.workflow-step__trigger').setAttribute('aria-expanded', String(active));
-      card.querySelector('.workflow-step__content').hidden = !active;
-    });
-  }
-
-  stepCards.forEach((card, index) => {
-    card.addEventListener('pointerenter', () => {
-      if (!finePointer.matches) return;
-      hoveredStep = index;
-      if (pinnedStep === -1) setActiveStep(index);
-    });
-
-    card.addEventListener('pointerleave', () => {
-      if (!finePointer.matches) return;
-      hoveredStep = -1;
-      if (pinnedStep === -1) setActiveStep(-1);
-    });
-  });
-
-  workflowSteps.addEventListener('click', event => {
-    const trigger = event.target.closest('.workflow-step__trigger');
-    if (!trigger) return;
-    const index = stepCards.indexOf(trigger.closest('.workflow-step'));
-
-    if (pinnedStep === index) {
-      pinnedStep = -1;
-      setActiveStep(finePointer.matches ? hoveredStep : -1);
-    } else {
-      pinnedStep = index;
-      setActiveStep(index);
-    }
-  });
-
-  setActiveStep(-1);
-}
-
-const introCard = intro.querySelector('.intro__card');
-if (introCard) {
-  let introGlowFrame = 0;
-
-  introCard.addEventListener('click', () => {
-    if (reduce.matches) return;
-    cancelAnimationFrame(introGlowFrame);
-    introCard.classList.remove('is-bursting');
-    introGlowFrame = window.requestAnimationFrame(() => introCard.classList.add('is-bursting'));
-  });
-
-  introCard.addEventListener('animationend', event => {
-    if (event.animationName === 'intro-glow-burst') introCard.classList.remove('is-bursting');
-  });
-}
-
-// Carrusel de servicios: posición controlada por el desplazamiento de la página.
-const servicesCarousel = document.querySelector('[data-services-carousel]');
-if (servicesCarousel) {
-  const viewport = servicesCarousel.querySelector('.services-carousel__viewport');
-  const track = servicesCarousel.querySelector('.services-carousel__track');
-  const slides = track ? [...track.querySelectorAll('.services-carousel__slide')] : [];
-  const TRANSITION_MS = 150; // Duración suave sin cambios bruscos entre tarjetas.
-  const section = document.querySelector('#servicios');
-  const sticky = section ? section.querySelector('.services-sticky') : null;
-  const header = document.querySelector('header');
-
-  if (!viewport || !track || !section || !sticky || !header || slides.length === 0) {
-    console.error('El carrusel de servicios requiere un contenedor y al menos una tarjeta.');
-  } else {
-    let activeIndex = 0;
-
-    servicesCarousel.style.setProperty('--services-carousel-duration', `${TRANSITION_MS}ms`);
-
-    function updateSlides(position = activeIndex, updateAccessibility = true) {
-      const cardWidth = slides[activeIndex].getBoundingClientRect().width;
-      const offsetStep = cardWidth * 0.78;
-      const centeredIndex = Math.round(position);
-
-      slides.forEach((slide, index) => {
-        const offset = index - position;
-        const distance = Math.abs(offset);
-        const title = slide.querySelector('h3').textContent.trim();
-        const hidden = distance >= 1.7;
-        const opacity = distance <= 1
-          ? 1 - distance * 0.26
-          : Math.max(0, 0.74 * (1.7 - distance) / 0.7);
-        const depth = distance <= 1
-          ? 32 - distance * 72
-          : -40 - (distance - 1) * 40;
-
-        slide.classList.toggle('is-active', index === centeredIndex);
-        slide.style.setProperty('--slide-x', `${offset * offsetStep}px`);
-        slide.style.setProperty('--slide-rotate', `${Math.max(-42, Math.min(42, -offset * 24))}deg`);
-        slide.style.setProperty('--slide-scale', `${Math.max(0.68, 1 - distance * 0.18)}`);
-        slide.style.setProperty('--slide-z-depth', `${depth}px`);
-        slide.style.setProperty('--slide-opacity', `${opacity}`);
-        slide.style.setProperty('--slide-blur', `${Math.min(7, distance * 2.8)}px`);
-        slide.style.setProperty('--slide-z', `${Math.round(10 - distance * 4)}`);
-        slide.style.setProperty('--slide-pointer', hidden ? 'none' : 'auto');
-
-        if (updateAccessibility) {
-          const outsideRange = Math.abs(index - activeIndex) > 1;
-          slide.setAttribute('aria-hidden', String(outsideRange));
-          slide.setAttribute('aria-label', title);
-          if ('inert' in slide) slide.inert = outsideRange;
-        }
-      });
-
-    }
-
-    function getStartScrollPosition() {
-      const position = sticky.style.position;
-      sticky.style.position = 'static';
-      const sectionRect = section.getBoundingClientRect();
-      const viewportRect = viewport.getBoundingClientRect();
-      const sectionDocumentTop = sectionRect.top + window.scrollY;
-      const viewportDocumentBottom = viewportRect.bottom + window.scrollY;
-      const viewportFits = viewportRect.height <= window.innerHeight - header.offsetHeight;
-      const sectionEntry = sectionDocumentTop - header.offsetHeight;
-      const viewportEntry = viewportDocumentBottom - window.innerHeight;
-      sticky.style.position = position;
-
-      return Math.max(sectionEntry, viewportFits ? viewportEntry : sectionEntry);
-    }
-
-    let startScrollPosition = getStartScrollPosition();
-    let ticking = false;
-
-    function onScroll() {
-      const sectionRect = section.getBoundingClientRect();
-      const stickyRect = sticky.getBoundingClientRect();
-      const stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
-      const endScrollPosition = sectionRect.bottom + window.scrollY - stickyRect.height - stickyTop;
-      const scrollRange = endScrollPosition - startScrollPosition;
-      const progress = scrollRange > 0
-        ? Math.min(1, Math.max(0, (window.scrollY - startScrollPosition) / scrollRange))
-        : 0;
-      const position = progress * (slides.length - 1);
-
-      activeIndex = Math.round(position);
-      updateSlides(position);
-      ticking = false;
-    }
-
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(onScroll);
-    }, { passive: true });
-
-    window.addEventListener('resize', () => {
-      if (section.getBoundingClientRect().top > header.offsetHeight) {
-        startScrollPosition = getStartScrollPosition();
-      }
-      onScroll();
-    });
-    onScroll();
-    updateSlides();
-    window.requestAnimationFrame(() => servicesCarousel.classList.add('is-ready'));
-  }
+tec.addEventListener('click',toca);
+hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||quieto.matches)return;const H=hero.getBoundingClientRect();dedo.x=e.clientX-H.left;dedo.y=e.clientY-H.top;dedo.f=Math.min(1,dedo.f+.12);energia=Math.max(energia,.5);mueve()});
+new ResizeObserver(()=>{if(!cuadro)pinta()}).observe(hero);
+if(quieto.matches){R=LLENO;t=2;pinta()}else{tec.classList.add('cae');setTimeout(async()=>{if(vez)return;tec.classList.replace('cae','vibra'); // si 'cae' quedara puesta, se repetiría al terminar de vibrar
+ await hasta(LLENO,2.2);if(!vez)tec.classList.remove('vibra')},1000)}
+// La Nona Blanca: la sección entera toma los colores de la hora elegida
+const horas=[['#F6F1E6','#3F5232','de mañana, con sol y jardín'],['#F3E2C4','#4A3320','de tarde, con cielo anaranjado'],['#1B2538','#F3EBD6','de noche, con las ventanas encendidas']];
+$$('[data-h]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.h,s=$('#nona');
+s.style.setProperty('--cf',horas[n][0]);s.style.setProperty('--ct',horas[n][1]);
+$$('[data-h]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+$$('.capas img').forEach((m,i)=>{m.classList.toggle('ve',i===n);m.alt=i===n?'Fachada de La Nona Blanca '+horas[n][2]:'';m.toggleAttribute('aria-hidden',i!==n);if(i!==n)m.setAttribute('aria-hidden','true')})}));
+// El mensaje se arma mientras la persona escribe
+const f=$('#form'),arma=()=>{const n=$('#nombre').value.trim(),i=$('#idea').value.trim(),t=`Hola Jota${n?', soy '+n:''}${n?'. Necesito ':', necesito '}${$('#servicio').value}.${i?'\n'+i:''}`;$('#globo').textContent=t;$('#enviar').href='https://wa.me/5493777754905?text='+encodeURIComponent(t)};
+f.addEventListener('input',arma);f.addEventListener('change',arma);f.addEventListener('submit',e=>{e.preventDefault();$('#enviar').focus()});arma();
 }
