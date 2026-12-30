@@ -1,0 +1,15 @@
+{
+  "name": "portafolio-jota",
+  "version": "1.0.0",
+  "description": "Portfolio website for Jota - Web Developer in Goya, Corrientes",
+  "main": "index.html",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["portfolio", "web-developer"],
+  "author": "Jota Jelvez",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.0.0"
+  }
+}
