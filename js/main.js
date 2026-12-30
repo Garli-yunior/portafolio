@@ -79,7 +79,4 @@ tec.addEventListener('click',toca);
 new ResizeObserver(()=>{if(!cuadro)pinta()}).observe(hero);
 if(quieto.matches){R=LLENO;t=2;pinta()}else{tec.classList.add('cae');setTimeout(async()=>{if(vez)return;tec.classList.replace('cae','vibra'); // si 'cae' quedara puesta, se repetiría al terminar de vibrar
  await hasta(LLENO,2.2);if(!vez)tec.classList.remove('vibra')},1000)}
-// El mensaje se arma mientras la persona escribe
-const f=$('#form'),arma=()=>{const n=$('#nombre').value.trim(),i=$('#idea').value.trim(),t=`Hola Jota${n?', soy '+n:''}${n?'. Necesito ':', necesito '}${$('#servicio').value}.${i?'\n'+i:''}`;$('#enviar').href='https://wa.me/5493777754905?text='+encodeURIComponent(t)};
-f.addEventListener('input',arma);f.addEventListener('change',arma);f.addEventListener('submit',e=>{e.preventDefault();$('#enviar').focus()});arma();
 }

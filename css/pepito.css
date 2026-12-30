@@ -1,0 +1,51 @@
+/* Sobre mí: se toca a Pepito, la cámara entra por su ojo y adentro está Jota.
+   Sin JS o con movimiento reducido queda la sección normal, ya terminada */
+.viaje{padding:0;background:var(--verde);overflow:clip}
+.dentro{display:grid;justify-items:center;align-content:center;gap:clamp(16px,2.2vw,28px);padding:clamp(40px,6vw,72px) var(--x) clamp(48px,6vw,80px);background:var(--verde);text-align:center}
+.dentro h2{font-size:clamp(68px,12vw,164px);line-height:.95}
+.dentro h2:focus{outline:0;box-shadow:none}
+.dentro p{max-width:40ch;font-size:clamp(19px,2vw,26px);line-height:1.5;text-wrap:balance}
+.dentro .vias{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;width:100%;max-width:980px;margin:clamp(4px,1vw,12px) 0 14px}
+.dentro .vias a{align-items:center;color:var(--tinta)}
+.dentro .vias li:first-child a{background:var(--naranja);color:var(--tinta)}
+.volver{--fondo:var(--verde);--letra:var(--menta);--canto:var(--naranja)}
+#escena,.toca{display:none}
+.llegada{position:absolute;top:0}
+/* En el celular cada contacto es una fila: nombre a la izquierda, dato a la derecha */
+@media(max-width:799px){
+.dentro .vias{grid-template-columns:minmax(0,1fr)}
+.dentro .vias a{flex-direction:row;justify-content:space-between;gap:12px;min-height:52px;padding:8px 16px;font-size:15px;border-radius:18px;box-shadow:0 8px 0 -1px var(--canto,var(--morado)),0 9px 0 3px var(--tinta)}
+.dentro .vias strong{font-size:20px}}
+@media(max-width:799px) and (max-height:700px){.dentro .vias{gap:19px}.dentro p{font-size:17px}.dentro{gap:12px}.dentro h2{font-size:54px}}
+
+/* El menú mide 56px: la sección ocupa justo lo que queda de pantalla */
+.viaje.activo{height:max(calc(100svh - 56px),540px);background:var(--naranja);scroll-margin-top:-8px}
+.activo #escena{display:block;position:absolute;inset:0;width:100%;height:100%}
+.activo .toca{display:block;position:absolute;inset:0;width:100%;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.activo .toca:focus-visible{outline-offset:-12px;box-shadow:none}
+.activo.abierto .toca{display:none}
+.activo .dentro{position:absolute;inset:0;padding-block:24px 34px;clip-path:circle(0)}
+.activo .dentro>*{opacity:0}
+.parpado{transform-box:fill-box;transform-origin:center;transform:scaleY(.08);opacity:0;transition:transform .16s}
+.abierto .parpado{transform:none;opacity:1}
+.sonrie,.abierto .cerrado,.abierto .dormido{display:none}.abierto .sonrie{display:inline}
+/* Pepito se hace el dormido: respira con el ojo cerrado. Una mano lo toca apenas y él espía: se entiende que se toca, sin decirlo */
+.pepi{transform-box:fill-box;transform-origin:50% 92%;transition:transform .16s}
+.dedo{fill:var(--menta);stroke:var(--tinta);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.dedo path+path{fill:none;stroke-width:7}
+.toque{fill:none;stroke:var(--menta);stroke-width:8;opacity:0;transform-box:fill-box;transform-origin:center}
+.mano{transition:opacity .16s}
+.abierto .mano{opacity:0}
+.activo.visto:not(.abierto) .pepi{animation:respira 2.8s ease-in-out infinite alternate}
+.activo.visto:not(.abierto) .dedo{animation:toca-dedo 5.6s 1s infinite}
+.activo.visto:not(.abierto) .toque{animation:toca-onda 5.6s 1s infinite}
+.activo.visto:not(.abierto) .parpado{animation:espia 5.6s 1s infinite}
+.activo.visto:not(.abierto) .cerrado{animation:espia-linea 5.6s 1s infinite}
+@keyframes respira{to{transform:scale(1.012,1.028)}}
+@keyframes toca-dedo{0%,100%{transform:translateY(16px)}7%{transform:none}14%{transform:translateY(16px)}}
+@keyframes toca-onda{0%,6%{transform:scale(.4);opacity:0}8%{opacity:1}22%,100%{transform:scale(2.1);opacity:0}}
+@keyframes espia{0%,12%{transform:scaleY(.08);opacity:0}16%,32%{transform:scaleY(.36);opacity:1}37%,100%{transform:scaleY(.08);opacity:0}}
+@keyframes espia-linea{0%,12.5%{opacity:1}13%,36%{opacity:0}36.5%,100%{opacity:1}}
+/* Con el cursor encima Pepito lo sigue con el ojo entreabierto */
+@media(hover:hover){.activo:not(.abierto):has(.toca:hover) .parpado{animation:none;transform:scaleY(.66);opacity:1}.activo:not(.abierto):has(.toca:hover) .cerrado{animation:none;opacity:0}}
+.activo:not(.abierto):has(.toca:active) .pepi{animation:none;transform:scale(1.02,.96)}
