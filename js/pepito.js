@@ -7,7 +7,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   let n=0,turno=0; // n: 0 dormido, 1 adentro. turno: cancela la animación anterior si empieza otra
   function pinta(v){
     n=v;
-    const W=es.clientWidth||innerWidth,H=es.clientHeight,base=Math.min(W/930,(H-28)/930),z=Math.exp(suave(tramo(0,.68,n))*Math.log(11)),k=base*z,q=Math.min(1,(1-1/z)*1.1); // k: px por unidad del dibujo
+    const W=es.clientWidth||innerWidth,H=es.clientHeight,base=Math.min(W/780,(H-28)/860),z=Math.exp(suave(tramo(0,.68,n))*Math.log(11)),k=base*z,q=Math.min(1,(1-1/z)*1.1); // k: px por unidad del dibujo
     const x=CX+(OX-CX)*q,y=CY+(OY-CY)*q;
     es.setAttribute('viewBox',`${x-W/k/2} ${y-H/k/2} ${W/k} ${H/k}`);
     // La ventana nace dentro de la pupila y termina cubriendo la sección

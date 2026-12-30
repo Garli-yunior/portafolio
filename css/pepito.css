@@ -29,25 +29,23 @@
 .parpado{transform-box:fill-box;transform-origin:center;transform:scaleY(.08);opacity:0;transition:transform .16s}
 .abierto .parpado{transform:none;opacity:1}
 .sonrie,.abierto .cerrado,.abierto .dormido{display:none}.abierto .sonrie{display:inline}
-/* Pepito duerme sobre una tecla redonda, hecha como los botones del sitio: cara, canto y contorno.
-   La tecla se aprieta sola, suelta dos ondas y él espía: se entiende que se toca, sin decirlo */
-.cara{fill:var(--morado);stroke:var(--tinta);stroke-width:12}
-.canto{fill:var(--menta);stroke:var(--tinta);stroke-width:12}
-.ondas circle{fill:none;stroke:var(--menta);stroke-width:12;opacity:0;transform-box:fill-box;transform-origin:center}
-.ondas circle:last-child{stroke:var(--morado)}
-.pepi{transform-box:fill-box;transform-origin:50% 92%}
+/* Pepito se hace el dormido: respira con el ojo cerrado. Una mano lo toca apenas y él espía: se entiende que se toca, sin decirlo */
+.pepi{transform-box:fill-box;transform-origin:50% 92%;transition:transform .16s}
+.dedo{fill:var(--menta);stroke:var(--tinta);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.dedo path+path{fill:none;stroke-width:7}
+.toque{fill:none;stroke:var(--menta);stroke-width:8;opacity:0;transform-box:fill-box;transform-origin:center}
+.mano{transition:opacity .16s}
+.abierto .mano{opacity:0}
 .activo.visto:not(.abierto) .pepi{animation:respira 2.8s ease-in-out infinite alternate}
-.activo.visto:not(.abierto) .tecla{animation:aprieta 4.6s .5s infinite}
-.activo.visto:not(.abierto) .ondas circle{animation:onda-pepito 4.6s .5s infinite}
-.activo.visto:not(.abierto) .ondas circle:last-child{animation-delay:.72s}
-.activo.visto:not(.abierto) .parpado{animation:espia 4.6s .5s infinite}
-.activo.visto:not(.abierto) .cerrado{animation:espia-linea 4.6s .5s infinite}
-@keyframes respira{to{transform:scale(1.008,1.02)}}
-@keyframes aprieta{0%,3%{transform:none}8%{transform:translateY(32px)}15%{transform:translateY(-9px)}21%,100%{transform:none}}
-@keyframes onda-pepito{0%,8%{transform:none;opacity:0}10%{opacity:.95}40%,100%{transform:scale(1.42);opacity:0}}
-@keyframes espia{0%,9%{transform:scaleY(.08);opacity:0}13%,40%{transform:scaleY(.5);opacity:1}45%,100%{transform:scaleY(.08);opacity:0}}
-@keyframes espia-linea{0%,9.5%{opacity:1}10%,44%{opacity:0}44.5%,100%{opacity:1}}
-/* Con el cursor encima la tecla baja un poco y Pepito lo sigue con el ojo */
-@media(hover:hover){.activo:not(.abierto):has(.toca:hover) .tecla{animation:none;transform:translateY(14px)}.activo:not(.abierto):has(.toca:hover) .parpado{animation:none;transform:scaleY(.66);opacity:1}.activo:not(.abierto):has(.toca:hover) .cerrado{animation:none;opacity:0}}
-.tecla{transition:transform .16s}
-.activo:not(.abierto):has(.toca:active) .tecla{animation:none;transform:translateY(34px)}
+.activo.visto:not(.abierto) .dedo{animation:toca-dedo 5.6s 1s infinite}
+.activo.visto:not(.abierto) .toque{animation:toca-onda 5.6s 1s infinite}
+.activo.visto:not(.abierto) .parpado{animation:espia 5.6s 1s infinite}
+.activo.visto:not(.abierto) .cerrado{animation:espia-linea 5.6s 1s infinite}
+@keyframes respira{to{transform:scale(1.012,1.028)}}
+@keyframes toca-dedo{0%,100%{transform:translateY(16px)}7%{transform:none}14%{transform:translateY(16px)}}
+@keyframes toca-onda{0%,6%{transform:scale(.4);opacity:0}8%{opacity:1}22%,100%{transform:scale(2.1);opacity:0}}
+@keyframes espia{0%,12%{transform:scaleY(.08);opacity:0}16%,32%{transform:scaleY(.36);opacity:1}37%,100%{transform:scaleY(.08);opacity:0}}
+@keyframes espia-linea{0%,12.5%{opacity:1}13%,36%{opacity:0}36.5%,100%{opacity:1}}
+/* Con el cursor encima Pepito lo sigue con el ojo entreabierto */
+@media(hover:hover){.activo:not(.abierto):has(.toca:hover) .parpado{animation:none;transform:scaleY(.66);opacity:1}.activo:not(.abierto):has(.toca:hover) .cerrado{animation:none;opacity:0}}
+.activo:not(.abierto):has(.toca:active) .pepi{animation:none;transform:scale(1.02,.96)}
